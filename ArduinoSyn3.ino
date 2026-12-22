@@ -15,10 +15,12 @@
 // defining 12 buttons (bt()) and 2 potentionmeters (control velocity and pitch)
 
 int dTime = 2;
+//time between each check in miliseconds
 
 int previousState1;
 int currentState1;
 int stateChange;
+//these integers apply globally because they are meant to shut off all notes when the octave used changes
 
 void setup() {
     pinMode(BtC, INPUT_PULLUP);
@@ -33,51 +35,65 @@ void setup() {
     pinMode(BtA, INPUT_PULLUP);
     pinMode(BtAS, INPUT_PULLUP);
     pinMode(BtB, INPUT_PULLUP);
+    //setting up the buttons the letter after Bt corresponds with the note the button plays (S means sharp)
+
     pinMode(Vel, INPUT);
     pinMode(Octave, INPUT);
+    //setting up the potentiometers, one is in charge of velocity, the other is in charge of the octave
 
     Serial.begin(115200);
 }
 
 void loop() {
-  checkC();
-  checkCS();
-  checkD();
-  checkDS();
-  checkE();
-  checkF();
-  checkFS();
-  checkG();
-  checkGS();
-  checkA();
-  checkAS();
-  checkB();
+    checkC();
+    checkCS();
+    checkD();
+    checkDS();
+    checkE();
+    checkF();
+    checkFS();
+    checkG();
+    checkGS();
+    checkA();
+    checkAS();
+    checkB();
+    //each of these functions checks if its corresponding button has been pressed and the current state of the velocity and octave buttons to play the right note at the right velocity
 
-  close();
+    close();
+    //this checks if there has been a change in the state of the Octave potentiometer
 }
 
 void close(){
-  //set a variable for the previous state and current state
 
+    int octVal = analogRead(Octave);
+    //octVal is the current potentiometer value
 
-  int octVal = analogRead(Octave);
-  if (octVal > 700){
-    currentState1 = 2;
-  } else if (octVal < 300){
-    currentState1 = 0;
-  } else {
-    currentState1 = 1;
-  }
+    if (octVal > 700){
+        currentState1 = 2;
+        //if potentiometer value is more than 700 current state equals 2
+    } else if (octVal < 300){
+        currentState1 = 0;
+        //if potentiometer value is less than 300 current state equals 0
+    } else {
+        currentState1 = 1;
+        //if potentiometer value is between 300 and 700 then current state equals 1
+    }
 
-  stateChange = currentState1 - previousState1;
+    stateChange = currentState1 - previousState1;
+    //stateChange will equal 0 if there has been no change, if there has it will equal -2,-1,1, or 2
 
-  if (stateChange != 0){
-    Serial.write(0xB0);
-    Serial.write(123);
-    Serial.write(0);
-  }
+    if (stateChange != 0) {
+        //if there has been a state change then...
+        for (int note = 48; note <= 83; note++) {
+            Serial.write(0x80);
+            Serial.write(note);
+            Serial.write(0);
+            //turn every note off
+        }
+    }
 
-  previousState1 = currentState1;
+    previousState1 = currentState1;
+    //sets the current state as the previous state for the next time this funciton is called
 }
 
 void checkC() {
